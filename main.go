@@ -1,42 +1,28 @@
 package main
 
 import (
-	"fmt"
+	"log"
+
+	"github.com/abhaya47/quizapp/config"
+	"github.com/abhaya47/quizapp/internal/db"
+	"github.com/abhaya47/quizapp/internal/handler"
+	"github.com/abhaya47/quizapp/internal/routes"
+	"github.com/gin-gonic/gin"
 )
 
-type User struct {
-	ID       int
-	Username string
-	Email    string
-}
-
-func updateUsername(u *User, name string) {
-	u.Username = name
-}
-
 func main() {
-	u := User{
-		ID:       1,
-		Username: "abhay47",
-		Email:    "abhaya.mail.com",
-	}
-	updateUsername(&u, "newname")
-	fmt.Println(u.Username)
-	var u2 *User
-	fmt.Println(u2)
-	result, err := divide(10, 2)
+	cfg, err := config.LoadConfig()
 	if err != nil {
-		fmt.Println(err)
-	} else {
-		fmt.Println(result)
+		log.Fatalf("%v", err)
 	}
-}
-
-func divide(a, b float64) (float64, error) {
-	if b == 0 {
-		return 0, fmt.Errorf("cannot divide by 0")
+	pool, err := db.Connect(cfg.DSN())
+	if err != nil {
+		log.Fatalf("%v", err)
 	}
-	result := a / b
-
-	return result, nil
+	h := handler.Handler{
+		Pool:      pool,
+		JwtSecret: cfg.JWTSecret,
+	}
+	router := gin.Default()
+	routes.SetupRoutes(router, &h, cfg.AppPort)
 }
