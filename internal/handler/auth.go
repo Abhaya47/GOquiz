@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"github.com/abhaya47/quizapp/internal/auth"
+	"github.com/abhaya47/quizapp/internal/ierrors"
 	"github.com/abhaya47/quizapp/internal/models"
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -34,7 +35,7 @@ func (h *Handler) Register(c *gin.Context) {
 		PasswordHash: req.Password,
 	}
 	err := auth.Register(c.Request.Context(), h.Pool, &user)
-	if errors.Is(err, auth.ErrEmailTaken) {
+	if errors.Is(err, ierrors.ErrEmailTaken) {
 		c.JSON(http.StatusConflict, "email already taken")
 		return
 	}
