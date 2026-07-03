@@ -7,13 +7,13 @@ import (
 	"time"
 
 	"github.com/abhaya47/quizapp/internal/models"
+	"github.com/abhaya47/quizapp/internal/ierrors"
 	"github.com/golang-jwt/jwt"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"golang.org/x/crypto/bcrypt"
 )
 
-var ErrEmailTaken = fmt.Errorf("email already taken")
 
 func Register(ctx context.Context, pool *pgxpool.Pool, user *models.User) error {
 	PasswordHash, err := bcrypt.GenerateFromPassword([]byte(user.PasswordHash), bcrypt.DefaultCost)
@@ -25,7 +25,7 @@ func Register(ctx context.Context, pool *pgxpool.Pool, user *models.User) error 
 	if err != nil {
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
-			return ErrEmailTaken
+			return ierrors.ErrEmailTaken
 		}
 		return fmt.Errorf("register: couldn't insert user: %w", err)
 	}
